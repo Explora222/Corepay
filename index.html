@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CorePay — Payment Orchestration, Compliance & Fraud AI</title>
+<meta name="description" content="CorePay: dynamic payment routing, automated KYC/AML, ISO 20022-ready, and real-time fraud prevention with explainable ML." />
+<style>
+  :root{
+    --bg:#0b0d12;
+    --panel:#121624;
+    --ink:#e9eef7;
+    --muted:#a7b0c3;
+    --brand:#6ee7ff;
+    --brand-2:#9d8cff;
+    --accent:#2fe39a;
+    --danger:#ff5c7a;
+    --warn:#ffd166;
+    --ok:#34d399;
+    --card:#0f1320;
+    --line:#1c2236;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font:16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    color:var(--ink); background: radial-gradient(1200px 600px at 75% -10%, rgba(109,124,255,.18), transparent 60%),
+                         radial-gradient(800px 500px at 10% 0%, rgba(66,220,184,.12), transparent 60%),
+                         var(--bg);
+  }
+  a{color:var(--brand)}
+  .wrap{max-width:1200px;margin-inline:auto;padding:28px}
+  header{
+    position:sticky;top:0;z-index:9;background:linear-gradient(180deg, rgba(11,13,18,.9), rgba(11,13,18,.6));
+    backdrop-filter: blur(10px); border-bottom:1px solid var(--line)
+  }
+  .row{display:flex;gap:16px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:12px;align-items:center;text-decoration:none}
+  .logo{width:34px;height:34px;border-radius:10px;background:
+      conic-gradient(from 210deg, var(--brand), var(--brand-2), var(--accent)); box-shadow:0 0 20px rgba(110,231,255,.35)}
+  .brand b{font-weight:800;letter-spacing:.3px}
+  nav a{margin-left:18px;text-decoration:none;color:var(--ink);opacity:.85}
+  nav a:hover{opacity:1}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);padding:10px 14px;border-radius:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01)); color:var(--ink); text-decoration:none
+  }
+  .btn.primary{border-color:transparent;background:linear-gradient(90deg, var(--brand), var(--brand-2)); color:#071018; font-weight:700}
+  .btn.ghost{background:transparent}
+  .hero{
+    padding:72px 28px 32px; text-align:center
+  }
+  .title{font-size:clamp(32px, 4.5vw, 56px);line-height:1.08;margin:6px 0 10px;font-weight:900;letter-spacing:-.5px}
+  .subtitle{color:var(--muted);max-width:920px;margin:0 auto 24px}
+  .kpibox{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px auto;max-width:1000px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));border:1px solid var(--line);
+    border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+  .card h3{margin:0 0 8px;font-size:15px;color:var(--muted);font-weight:600}
+  .num{font-weight:900;font-size:24px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .span-5{grid-column:span 5}
+  .span-7{grid-column:span 7}
+  .span-12{grid-column:span 12}
+  h2{font-size:28px;margin:6px 0 14px}
+  .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:#0e1423;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .list{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+  .list li{padding:10px 12px;border:1px dashed #2a3556;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,.02), transparent)}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size:13px}
+  .switch{display:flex;gap:10px;align-items:center}
+  .switch input{appearance:none;width:46px;height:26px;background:#1b2236;border-radius:999px;position:relative;outline:none;border:1px solid var(--line);cursor:pointer}
+  .switch input:checked{background:linear-gradient(90deg, var(--brand), var(--brand-2))}
+  .switch input:before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:white;top:2.5px;left:3px;transition:transform .2s ease; box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .switch input:checked:before{transform:translateX(20px)}
+  .panel{padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01))}
+  .panel h3{margin:0 0 10px}
+  label{display:block;margin:10px 0 6px;color:var(--muted);font-size:13px}
+  input, select{
+    width:100%;padding:12px;border-radius:12px;border:1px solid #283052;background:#0f1424;color:var(--ink)
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .progress{height:10px;background:#0c1120;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar{height:100%;background:linear-gradient(90deg, var(--accent), var(--brand));width:0%}
+  .bad{background:linear-gradient(90deg, var(--danger), #ff8fab)}
+  .warn{background:linear-gradient(90deg, var(--warn), #ffe29a)}
+  pre{margin:0;border-radius:12px;padding:12px;background:#0a0f1e;border:1px solid var(--line);overflow:auto}
+  code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;font-size:12.5px}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0c1222;color:var(--muted);font-size:12px}
+  .footer{margin:40px 0 10px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:14px}
+  .ok{color:var(--ok)} .danger{color:var(--danger)} .muted{color:var(--muted)}
+  .callout{border-left:3px solid var(--brand);padding:10px 12px;background:#0b1020;border-radius:8px}
+  @media (max-width:960px){
+    .kpibox{grid-template-columns:repeat(2,1fr)}
+    .span-5,.span-7{grid-column:span 12}
+    nav{display:none}
+  }
+  @media (max-width:560px){
+    .row2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <a class="brand" href="#top">
+        <div class="logo" aria-hidden="true"></div>
+        <b>CorePay</b>
+        <span class="tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Orchestration</span>
+      </a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#compliance">Compliance</a>
+        <a href="#fraud">Fraud AI</a>
+        <a href="#api">API</a>
+        <a class="btn ghost" href="#contact">Contact</a>
+        <span class="switch" title="Dark / Light">
+          <svg width="18" height="18" viewBox="0 0 24 24" class="muted"><path d="M12 3a9 9 0 1 0 9 9c0-.34-.02-.67-.06-1A7 7 0 1 1 13 3.06c-.33-.04-.66-.06-1-.06z" fill="currentColor"/></svg>
+          <input id="themeToggle" type="checkbox" aria-label="Toggle dark mode">
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <span class="pill">ISO 20022-ready • Multi-rail • Explainable ML</span>
+      <h1 class="title">Optimise every transaction with smart routing, built-in compliance, and real-time fraud AI.</h1>
+      <p class="subtitle">
+        CorePay orchestrates cards, ACH, wallets, and APMs via a single API. It simulates outcomes with a digital twin, auto-runs KYC/AML, and prevents fraud in milliseconds—maximising approvals and minimising cost.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn primary" href="#simulator">Try Live Simulator</a>
+        <a class="btn" href="#api">View API</a>
+      </div>
+      <div class="kpibox">
+        <div class="card"><h3>Auth Rate Uplift</h3><div class="num">+3–12%</div></div>
+        <div class="card"><h3>Cost Reduction</h3><div class="num">−8–22%</div></div>
+        <div class="card"><h3>Avg Routing Latency</h3><div class="num">&lt; 50 ms</div></div>
+        <div class="card"><h3>Coverage</h3><div class="num">150+ markets</div></div>
+      </div>
+    </section>
+
+    <section id="features" class="wrap">
+      <div class="grid">
+        <div class="span-7 panel">
+          <h2>Core Functionalities</h2>
+          <ul class="list">
+            <li><b>Universal Payment Gateway:</b> Cards, ACH, mobile wallets, and alternative methods via one API.</li>
+            <li><b>Smart Dynamic Routing:</b> AI selects the cheapest, fastest, most reliable processor under compliance rules.</li>
+            <li><b>Digital Twin Layer:</b> Simulate outcomes, test rules, and continuously optimise without impacting users.</li>
+            <li><b>Embedded Compliance:</b> Automated KYC/AML + ISO 20022 message mapping and audit trails.</li>
+            <li><b>Fraud AI:</b> Device & behaviour analytics with explainable ML for instant risk decisions.</li>
+          </ul>
+        </div>
+        <div class="span-5 panel">
+          <h3>Architecture Snapshot</h3>
+          <pre><code>// High-level
+Client → CorePay SDK
+         ↳ Digital Twin (pre-flight)
+         ↳ Policy Engine (routing + compliance)
+         ↳ Risk Engine (fraud score)
+         ↳ Connector Hub (PSP/Bank rails)
+PSP/Bank ↔ Settlement & Reporting
+</code></pre>
+          <div style="margin-top:10px" class="callout mono">All components in this demo are simulated locally for illustration.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULATOR -->
+    <section id="simulator" class="wrap">
+      <h2>Real-Time Transaction Simulator (with Digital Twin)</h2>
+      <p class="muted">Enter details, preview the digital twin’s predicted route, then “Run Live” to execute the simulated decision.</p>
+
+      <div class="grid">
+        <div class="span-7 panel">
+          <h3>Transaction Inputs</h3>
+          <div class="row2">
+            <div>
+              <label>Amount (minor units)</label>
+              <input id="amount" type="number" value="8999" min="50" />
+            </div>
+            <div>
+              <label>Currency</label>
+              <select id="currency">
+                <option value="ZAR">ZAR</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>Payment Method</label>
+              <select id="method">
+                <option>Card</option>
+                <option>ACH</option>
+                <option>Wallet</option>
+                <option>APM</option>
+              </select>
+            </div>
+            <div>
+              <label>Device Trust (0–100)</label>
+              <input id="device" type="number" min="0" max="100" value="72" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>User Tenure (months)</label>
+              <input id="tenure" type="number" min="0" value="10" />
+            </div>
+            <div>
+              <label>Avg Order Value (minor units)</label>
+              <input id="aov" type="number" min="1" value="7500" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>Geo</label>
+              <select id="geo">
+                <option>ZA</option><option>US</option><option>EU</option><option>UK</option><option>BR</option><option>IN</option>
+              </select>
+            </div>
+            <div>
+              <label>3-DS Required?</label>
+              <select id="threeds">
+                <option value="auto">Auto</option>
+                <option value="force">Force</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" onclick="previewTwin()">Preview Digital Twin</button>
+            <button class="btn primary" onclick="runLive()">Run Live Transaction</button>
+          </div>
+        </div>
+
+        <div class="span-5 panel">
+          <h3>Digital Twin Prediction</h3>
+          <div class="muted" id="twinText">No preview yet.</div>
+          <div style="margin-top:10px">
+            <div class="muted" style="font-size:12px;margin-bottom:6px">Success Likelihood</div>
+            <div class="progress"><div id="succBar" class="bar" style="width:0%"></div></div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="muted" style="font-size:12px;margin-bottom:6px">Estimated Cost Efficiency</div>
+            <div class="progress"><div id="costBar" class="bar" style="width:0%"></div></div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="muted" style="font-size:12px;margin-bottom:6px">Predicted Latency</div>
+            <div class="progress"><div id="latBar" class="bar warn" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="span-12 panel">
+          <h3>Live Decision</h3>
+          <pre class="mono" id="liveOut">// Run a transaction to see the orchestration pipeline…</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLIANCE -->
+    <section id="compliance" class="wrap">
+      <h2>Embedded Compliance — KYC/AML & ISO 20022</h2>
+      <div class="grid">
+        <div class="span-5 panel">
+          <h3>Mock KYC/AML Check</h3>
+          <label>Full Name</label>
+          <input id="kycName" placeholder="e.g. Thandi Nkosi" />
+          <label>National ID / Passport</label>
+          <input id="kycId" placeholder="e.g. 9001015800086" />
+          <label>IBAN / Account (optional)</label>
+          <input id="kycIban" placeholder="e.g. ZA1234567890" />
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" onclick="runKYC()">Run KYC/AML</button>
+            <span id="kycBadge" class="tag">Status: not run</span>
+          </div>
+          <div style="margin-top:12px" class="muted mono" id="kycLog">—</div>
+        </div>
+        <div class="span-7 panel">
+          <h3>ISO 20022 Payment Instruction (Simulated)</h3>
+          <pre><code id="isoMsg">{ }</code></pre>
+          <p class="muted" style="margin-top:8px">We map request fields to <span class="mono">pacs.008</span>/<span class="mono">pain.001</span>-style structures for global interoperability and audit-ready logs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAUD -->
+    <section id="fraud" class="wrap">
+      <h2>Fraud Detection & Prevention — Explainable ML</h2>
+      <div class="grid">
+        <div class="span-7 panel">
+          <h3>Risk Score (0–100) & Explanation</h3>
+          <div class="row2">
+            <div><label>Velocity (tx in last 24h)</label><input id="vel" type="number" value="3" min="0" /></div>
+            <div><label>Device Trust (0–100)</label><input id="fdev" type="number" value="72" min="0" max="100"/></div>
+          </div>
+          <div class="row2">
+            <div><label>Deviation vs AOV (%)</label><input id="devAov" type="number" value="20" min="0" /></div>
+            <div><label>Geo Mismatch?</label>
+              <select id="geoMis"><option>No</option><option>Yes</option></select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" onclick="scoreFraud()">Score Risk</button>
+            <button class="btn" onclick="setFromTxn()">Use Current Transaction</button>
+          </div>
+        </div>
+        <div class="span-5 panel">
+          <h3>Result</h3>
+          <div class="muted" id="fraudText">No score yet.</div>
+          <div style="margin-top:10px">
+            <div class="muted" style="font-size:12px;margin-bottom:6px">Risk Score</div>
+            <div class="progress"><div id="fraudBar" class="bar bad" style="width:0%"></div></div>
+          </div>
+          <div style="margin-top:10px" class="callout mono" id="fraudExplain">// Explanation will appear here…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="wrap">
+      <h2>Single API — Payments, Compliance, Risk</h2>
+      <div class="grid">
+        <div class="span-7 panel">
+<pre><code>// Create a payment (pseudo)
+POST /v1/payments
+{
+  "amount": 8999,
+  "currency": "ZAR",
+  "method": "card",
+  "customer": { "id": "cus_123", "deviceTrust": 72, "tenureMonths": 10 },
+  "preferences": { "3ds": "auto" }
+}
+
+// Response (orchestrated)
+{
+  "id": "pay_9fX1",
+  "status": "authorized",
+  "routedVia": "PSP_AFR_02",
+  "fees": { "total": 0.016 },
+  "latencyMs": 41,
+  "fraud": { "score": 23, "decision": "allow" },
+  "compliance": { "kyc": "pass", "iso20022": true },
+  "twin": { "predSuccess": 0.86, "predLatencyMs": 53 }
+}
+</code></pre>
+        </div>
+        <div class="span-5 panel">
+          <h3>SDK Stubs</h3>
+<pre><code>// JS
+import { CorePay } from "@corepay/sdk";
+const cp = new CorePay({ apiKey: "pk_live_xxx" });
+const res = await cp.payments.create({...});
+
+// Python
+from corepay import CorePay
+cp = CorePay(api_key="sk_live_xxx")
+res = cp.payments.create({...})
+</code></pre>
+          <p class="muted">In this demo, SDKs are illustrative. Hook your backend to real PSP connectors when ready.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="wrap panel">
+      <h2>Contact & Next Steps</h2>
+      <p class="muted">Want this wired to your stack or used as a portfolio case study? Drop a message below.</p>
+      <div class="row2">
+        <div>
+          <label>Name</label><input placeholder="Your name" />
+        </div>
+        <div>
+          <label>Email</label><input placeholder="you@example.com" />
+        </div>
+      </div>
+      <label>Message</label>
+      <input placeholder="Tell us about your use case…" />
+      <div style="margin-top:12px"><button class="btn primary">Send</button></div>
+      <p class="muted" style="margin-top:12px">This form is a front-end demo only.</p>
+    </section>
+
+    <section class="wrap footer">
+      <div>© <span id="yr"></span> CorePay • Unified payments orchestration</div>
+      <div class="muted">Demo Site By Guardian Group.</div>
+    </section>
+  </main>
+
+<script>
+  // --- Theme toggle
+  const toggle = document.getElementById('themeToggle');
+  toggle.addEventListener('change', () => {
+    document.body.style.filter = toggle.checked ? 'invert(1) hue-rotate(180deg)' : 'none';
+  });
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Utility random in range
+  const rnd = (min,max)=>Math.random()*(max-min)+min;
+
+  // --- Digital Twin & Routing
+  function collectTxn(){
+    return {
+      amount: +document.getElementById('amount').value || 0,
+      currency: document.getElementById('currency').value,
+      method: document.getElementById('method').value,
+      device: clamp(+document.getElementById('device').value,0,100),
+      tenure: Math.max(0, +document.getElementById('tenure').value || 0),
+      aov: Math.max(1, +document.getElementById('aov').value || 1),
+      geo: document.getElementById('geo').value,
+      threeds: document.getElementById('threeds').value
+    }
+  }
+  function clamp(v,min,max){return Math.min(max, Math.max(min, v));}
+
+  const PSPS = [
+    { id:'PSP_AFR_02', regions:['ZA','BR','IN'], baseFee:0.016, baseLatency:50, reliability:0.97 },
+    { id:'PSP_GLOBAL_01', regions:['US','EU','UK','ZA'], baseFee:0.019, baseLatency:42, reliability:0.985 },
+    { id:'BANK_DIRECT_EU', regions:['EU','UK'], baseFee:0.011, baseLatency:65, reliability:0.975 },
+    { id:'WALLET_AGG', regions:['US','EU','UK','ZA','BR','IN'], baseFee:0.014, baseLatency:38, reliability:0.965 }
+  ];
+
+  function digitalTwinPredict(tx){
+    // Very simplified scoring model
+    const regionMatches = p => p.regions.includes(tx.geo);
+    const methodPenalty = tx.method==='Card'?0: tx.method==='ACH'? -0.002 : 0.001; // ACH cheaper
+    const deviceFactor = (tx.device/100);
+    const tenureBoost = Math.min(tx.tenure/60, 0.2); // cap
+    const threedsReq = (tx.threeds==='force' || (tx.threeds==='auto' && tx.method==='Card' && deviceFactor<0.6));
+    const pspScores = PSPS.filter(regionMatches).map(p=>{
+      const cost = p.baseFee + methodPenalty + (threedsReq?0.001:0);
+      const latency = p.baseLatency + (threedsReq?15:0) + (tx.method==='ACH'?10:0);
+      const success = p.reliability * (0.9 + deviceFactor*0.1 + tenureBoost);
+      // Composite utility (higher is better)
+      const utility = (success*0.6) + ((1-cost)*0.25) + ((120-latency)/120*0.15);
+      return { ...p, cost, latency, success: clamp(success,0,0.999), utility };
+    });
+    // Choose best by utility
+    pspScores.sort((a,b)=>b.utility-a.utility);
+    const best = pspScores[0] || {id:'NO_ROUTE', cost:0.02, latency:120, success:0.8, utility:0};
+    return { best, scores: pspScores, threedsReq };
+  }
+
+  function setBars(succ, costEff, latEff){
+    document.getElementById('succBar').style.width = Math.round(succ*100) + '%';
+    document.getElementById('costBar').style.width = Math.round(costEff*100) + '%';
+    document.getElementById('latBar').style.width = Math.round(latEff*100) + '%';
+  }
+
+  function previewTwin(){
+    const tx = collectTxn();
+    const { best, threedsReq } = digitalTwinPredict(tx);
+    const costEff = clamp((0.03 - best.cost)/0.03, 0, 1);
+    const latEff = clamp((120 - best.latency)/120, 0, 1);
+    setBars(best.success, costEff, latEff);
+    document.getElementById('twinText').innerHTML =
+      <b>Route:</b> ${best.id} • <b>Cost:</b> ${(best.cost*100).toFixed(2)}% • <b>Latency:</b> ${Math.round(best.latency)} ms<br> +
+      <b>Success Likelihood:</b> ${(best.success*100).toFixed(1)}% • <b>3-DS:</b> ${threedsReq?'<span class="ok">Required</span>':'Auto/Off'};
+    // Also render ISO 20022 mock from current inputs
+    renderISO(tx);
+  }
+
+  function runLive(){
+    const tx = collectTxn();
+    const twin = digitalTwinPredict(tx);
+    // Introduce some stochasticity to simulate real world
+    const jitter = rnd(-0.01, 0.01);
+    const finalSuccess = clamp(twin.best.success + jitter, 0, 0.999);
+    const approved = finalSuccess > 0.5;
+    const latency = Math.max(25, Math.round(twin.best.latency + rnd(-10, 10)));
+    const fee = twin.best.cost;
+    const decision = approved ? 'authorized' : 'declined';
+
+    const log = {
+      id: 'pay_' + Math.random().toString(36).slice(2,7),
+      status: decision,
+      amount: tx.amount,
+      currency: tx.currency,
+      routedVia: twin.best.id,
+      fees: { total: +fee.toFixed(4) },
+      latencyMs: latency,
+      fraud: scoreFraudInternal({useTxn:true}),
+      compliance: { kyc: kycState.status || 'unknown', iso20022: true },
+      twin: {
+        predSuccess: +twin.best.success.toFixed(3),
+        predLatencyMs: Math.round(twin.best.latency)
+      }
+    };
+    document.getElementById('liveOut').textContent = JSON.stringify(log, null, 2);
+  }
+
+  // --- KYC / AML (mocked)
+  const kycState = { status: null, last: null };
+  function runKYC(){
+    const name = (document.getElementById('kycName').value || '').trim();
+    const id = (document.getElementById('kycId').value || '').trim();
+    const iban = (document.getElementById('kycIban').value || '').trim();
+
+    // Pseudo checks: length/format heuristics to simulate responses
+    let pep = false, sanctions = false, docOk = false, risk='low';
+    if(id.length >= 10) docOk = true;
+    if(/\b(666|000)\b/.test(id)) sanctions = true;
+    if(/test|demo/i.test(name)) pep = true;
+
+    // combined risk
+    const riskScore = sanctions ? 85 : pep ? 55 : docOk ? 15 : 35;
+    if(riskScore >= 70) risk = 'high'; else if(riskScore >= 40) risk = 'medium';
+
+    kycState.status = (risk==='high')?'fail':'pass';
+    kycState.last = { name,id,iban,risk,riskScore, pep, sanctions, docOk, timestamp: new Date().toISOString() };
+
+    document.getElementById('kycBadge').textContent = Status: ${kycState.status};
+    document.getElementById('kycBadge').className = 'tag ' + (kycState.status==='pass'?'ok':'danger');
+    document.getElementById('kycLog').textContent = JSON.stringify(kycState.last, null, 2);
+
+    // Regenerate ISO message with compliance note
+    renderISO(collectTxn());
+  }
+
+  function renderISO(tx){
+    const iso = {
+      GrpHdr: { MsgId: 'MSG-' + Math.random().toString(36).slice(2,10), CreDtTm: new Date().toISOString() },
+      PmtInf: {
+        PmtMtd: tx.method.toUpperCase(),
+        ReqdExctnDt: new Date(Date.now()+60000).toISOString(),
+        DbtrAgt: { FinInstnId: { BIC:'COREPAYXXX' } },
+        CdtTrfTxInf: {
+          PmtId: { EndToEndId: 'E2E-' + Math.random().toString(36).slice(2,9) },
+          Amt: { InstdAmt: { Ccy: tx.currency, Value: (tx.amount/100).toFixed(2) } },
+          ChrgBr: 'SLEV',
+          Purp: { Cd: 'GDDS' }
+        }
+      },
+      Compliance: { KYC: kycState.status || 'unknown', AML: kycState.status || 'unknown', ISO20022: true }
+    };
+    document.getElementById('isoMsg').textContent = JSON.stringify(iso, null, 2);
+  }
+
+  // --- Fraud Scoring (simple explainable model)
+  function scoreFraud(){
+    const res = scoreFraudInternal({useTxn:false});
+    document.getElementById('fraudText').innerHTML = <b>Decision:</b> ${res.decision.toUpperCase()} • <b>Score:</b> ${res.score};
+    document.getElementById('fraudBar').style.width = res.score + '%';
+    document.getElementById('fraudExplain').textContent = res.explain.join('\n');
+    return res;
+  }
+
+  function setFromTxn(){
+    const tx = collectTxn();
+    document.getElementById('fdev').value = tx.device;
+    // derive deviation vs AOV
+    const devPct = Math.abs((tx.amount - tx.aov) / tx.aov) * 100;
+    document.getElementById('devAov').value = Math.round(devPct);
+    document.getElementById('vel').value = Math.round(rnd(0,6));
+    document.getElementById('geoMis').value = (tx.geo==='US' ? 'No' : (Math.random()>.6?'Yes':'No'));
+  }
+
+  function scoreFraudInternal({useTxn}){
+    const tx = collectTxn();
+    const velocity = +document.getElementById('vel').value || 0;
+    const deviceTrust = clamp(+document.getElementById('fdev').value || 0, 0, 100);
+    const devAov = Math.max(0, +document.getElementById('devAov').value || 0);
+    const geoMismatch = document.getElementById('geoMis').value === 'Yes';
+
+    // Simple interpretable model: weighted sum → 0..100
+    let score = 0;
+    const explain = [];
+    // Velocity (up to +40)
+    const vContrib = Math.min(velocity*7, 40);
+    score += vContrib; if(vContrib>0) explain.push(Velocity +${vContrib.toFixed(1)} (last 24h: ${velocity}));
+    // Device trust (up to -35)
+    const dContrib = (100-deviceTrust) * 0.35;
+    score += dContrib; explain.push(DeviceTrust +${dContrib.toFixed(1)} (device ${deviceTrust}/100));
+    // Deviation vs AOV (up to +20)
+    const aContrib = Math.min(devAov*0.4, 20);
+    score += aContrib; if(aContrib>0) explain.push(TicketDeviation +${aContrib.toFixed(1)} (${devAov}% vs AOV));
+    // Geo mismatch (fixed +15)
+    if(geoMismatch){ score += 15; explain.push(GeoMismatch +15); }
+
+    score = Math.round(clamp(score, 0, 100));
+    const decision = score >= 70 ? 'deny' : score >= 40 ? 'challenge' : 'allow';
+
+    // If called from live, also return compact object
+    const result = { score, decision, explain };
+    if(useTxn) return result;
+    return result;
+  }
+</script>
+</body>
+</html>
